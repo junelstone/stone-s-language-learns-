@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Stone's Language Learns</title>
+  <meta name="description" content="Learn the 2,000 most useful words in Chinese, Russian and Japanese with audio, spaced repetition, tests and progress tracking.">
+  <meta name="theme-color" content="#4f46e5">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#/">
+      <span class="brand-mark" aria-hidden="true">石</span>
+      <span class="brand-name">Stone's Language Learns</span>
+    </a>
+    <nav class="topnav">
+      <span class="streak" id="streak" title="Daily streak">🔥 <b>0</b></span>
+      <a href="#/stats" class="navlink" title="Progress">📊<span class="hide-sm"> Progress</span></a>
+      <a href="#/settings" class="navlink" title="Settings">⚙️<span class="hide-sm"> Settings</span></a>
+    </nav>
+  </header>
+
+  <main id="app" tabindex="-1" aria-live="polite"></main>
+
+  <footer class="footer">
+    <p>Word lists: HSK (CC-CEDICT, MIT), JLPT (tanos.co.uk / open-anki-jlpt-decks, MIT), OpenRussian.org (CC-BY-SA 4.0), frequency: OpenSubtitles via hermitdave/FrequencyWords (CC-BY-SA 4.0). <a href="#/about">About &amp; credits</a></p>
+  </footer>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script src="js/srs.js"></script>
+  <script src="js/speech.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
