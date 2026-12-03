@@ -1,6 +1,6 @@
 /* Offline support: cache the app shell and word lists. */
-var CACHE = "sll-v1";
-var FILES = ["./", "index.html", "css/app.css", "js/srs.js", "js/speech.js", "js/app.js",
+var CACHE = "sll-v2";
+var FILES = ["./", "index.html", "css/app.css", "js/srs.js", "js/i18n.js", "js/speech.js", "js/app.js",
   "data/zh.json", "data/ja.json", "data/ru.json", "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png"];
 
 self.addEventListener("install", function (e) {

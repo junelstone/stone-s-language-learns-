@@ -3,9 +3,12 @@
 A friendly web app for learning the **2,000 most useful words** in **Chinese (Mandarin)**, **Japanese** and **Russian**.
 
 - **2,000 high-frequency words per language**, ordered from most to least common, in 100 lessons of 20 words.
-- **Native-sounding audio** using the most natural voice your device offers (neural / "Natural" / Premium voices are picked automatically), with a slow-speed button. Drop recorded MP3s into `audio/` and they are used instead (see `audio/README.md`).
+- **Real human recordings** from Wiktionary / Wikimedia Commons / Lingua Libre (CC BY-SA), credited on each card. In a sample of 100 words they covered about 95% of Russian, 60% of Chinese and 20% of Japanese words. Every other word uses the most natural voice the device offers, with a slow-speed button. Drop recorded MP3s into `audio/` and they are used first (see `audio/README.md`).
+- **Welcome tour and placement test**: pick a language, level and daily goal; the 3-minute placement test marks the words you already know.
+- **Starter pack** of everyday words (hello, thank you, numbers, food) before the frequency lessons.
+- **English and French interface** (word meanings are in English).
 - **Flashcards with spaced repetition** (SM-2 style): words you know come back less often, words you miss come back sooner.
-- **Tests**: word → meaning, meaning → word, listening, and reading (pinyin / rōmaji / transliteration), or mixed. Test studied words, a single lesson, the top 100/500, or all 2,000 as a placement check.
+- **Tests**: word → meaning, meaning → word, listening, reading (pinyin / rōmaji / transliteration), typing, and speaking (speech recognition in Chrome / Edge), or mixed. Test studied words, a single lesson, the top 100/500, or all 2,000 as a placement check.
 - **Progress tracking**: progress bar per language (learning vs mastered), per-lesson progress, daily goal, streak, XP, 4-week activity chart and test history.
 - Pinyin with **tone colours**, Russian **stress marks** (е́), Japanese **kana readings**, traditional characters, JLPT/HSK levels and verb aspect pairs.
 - Works **offline** once loaded (installable as an app on phone or desktop), **dark mode**, keyboard shortcuts, mobile friendly.
@@ -55,7 +58,8 @@ python3 tools/build_data.py path/to/downloaded/sources   # see the script header
 index.html            app shell
 css/app.css           styles (light + dark)
 js/srs.js             progress storage + spaced repetition
-js/speech.js          voice selection + audio playback
+js/speech.js          human recordings (Wiktionary) + voice selection + playback
+js/i18n.js            interface text in English and French
 js/app.js             screens: home, language, flashcards, tests, word list, progress, settings
 data/{zh,ja,ru}.json  2,000 words per language
 tools/build_data.py   rebuilds the word lists
@@ -64,9 +68,8 @@ sw.js, manifest.webmanifest, icons/   offline + install support
 
 ## Ideas for next steps
 
-1. **Pre-recorded neural audio** for all 6,000 words (e.g. Azure or Google neural TTS, or human recordings), so every device sounds equally good.
+1. **Pre-generated neural audio** for the words without a human recording (mostly Japanese), e.g. Azure or Google neural TTS.
 2. **Example sentences** for each word (Tatoeba, CC-BY) with audio.
 3. **Accounts and cloud sync** so progress follows you across phone and computer.
-4. **Speaking practice**: say the word and get feedback using speech recognition.
-5. **Handwriting / stroke order** for Chinese characters and Japanese kanji.
-6. **More languages** (the data format is the same for each one).
+4. **Handwriting / stroke order** for Chinese characters and Japanese kanji.
+5. **More languages** (the data format is the same for each one).

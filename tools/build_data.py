@@ -29,18 +29,42 @@ SRC = sys.argv[1] if len(sys.argv) > 1 else "."
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data")
 
 
+def clean(p):
+    p = re.sub(r"\s*--\s*", " ", p)  # "-- honorific form for X --" markers
+    return re.sub(r"\s+", " ", p).strip(" ;,")
+
+
 def short_meaning(parts, limit=3, maxlen=70):
+    """Short meaning for cards and quiz options: whole senses only, never cut mid-sense if avoidable."""
     out = []
     for p in parts:
-        p = re.sub(r"\s+", " ", p).strip(" ;,")
-        if p and p not in out:
-            out.append(p)
+        p = clean(p)
+        if not p or p in out:
+            continue
+        if out and len("; ".join(out + [p])) > maxlen:
+            break
+        out.append(p)
         if len(out) >= limit:
             break
     s = "; ".join(out)
-    if len(s) > maxlen:
-        s = s[:maxlen].rsplit(" ", 1)[0].rstrip(",;") + "…"
+    if len(s) > maxlen + 30:
+        s = s[:maxlen + 30].rsplit(" ", 1)[0].rstrip(",;(") + "…"
     return s
+
+
+def add_full(word, parts):
+    """Full meaning (more senses) shown on the back of the card when it adds something."""
+    full = short_meaning(parts, limit=8, maxlen=260)
+    if full != word["m"]:
+        word["f"] = full
+    return word
+
+
+STARTER = {
+    "zh": "你好 谢谢 不客气 对不起 没关系 再见 是 不 我 你 他 她 我们 好 请 名字 叫 什么 哪儿 多少 钱 一 二 三 四 五 六 七 八 九 十 吃 喝 水 茶 朋友 今天 明天 喜欢 中国 人 家 爱",
+    "ja": "こんにちは ありがとう すみません さようなら はい いいえ 私 あなた 名前 何 どこ いくら 一 二 三 四 五 六 七 八 九 十 水 食べる 飲む 好き 今日 明日 友達 日本 人 分かる 家 お茶 おはよう",
+    "ru": "привет здравствуйте спасибо пожалуйста извините да нет я ты он она мы хорошо как что где сколько звать один два три четыре пять шесть семь восемь девять десять вода есть пить друг сегодня завтра любить понимать человек дом",
+}
 
 
 def split_top(text, seps=";,"):
@@ -63,6 +87,16 @@ def split_top(text, seps=";,"):
 def dump(lang, words, meta):
     for i, w in enumerate(words, 1):
         w["id"] = i
+    for w in words:
+        add_full(w, w.pop("_f"))
+    first = {}
+    for w in words:
+        first.setdefault(w["w"], w["id"])
+    wanted = STARTER[lang].split()
+    meta["starter"] = [first[x] for x in wanted if x in first]
+    missing = [x for x in wanted if x not in first]
+    if missing:
+        print(lang, "starter words not in list:", " ".join(missing))
     path = os.path.join(OUT, f"{lang}.json")
     with open(path, "w", encoding="utf-8") as f:
         json.dump({"meta": meta, "words": words}, f, ensure_ascii=False, separators=(",", ":"))
@@ -98,6 +132,7 @@ def build_zh():
             "t": f["traditional"] if f["traditional"] != e["simplified"] else "",
             "r": f["transcriptions"]["pinyin"],
             "m": short_meaning(ms),
+            "_f": ms,
             "p": ",".join(e.get("pos", [])[:2]),
             "lv": f"HSK {lv[0]}" if lv else "",
         })
@@ -212,6 +247,7 @@ def build_ja():
             "k": reading if reading != expr else "",
             "r": romaji(reading.replace("～", "~")),
             "m": short_meaning(split_top(r["meaning"]), limit=3),
+            "_f": split_top(r["meaning"]),
             "lv": f"JLPT {r['lv']}",
         })
     dump("ja", words, {
@@ -313,6 +349,7 @@ def build_ru():
             "s": ru_stress(x["acc"]),
             "r": ru_translit(x["acc"]),
             "m": short_meaning(parts),
+            "_f": parts,
             "p": " ".join([x["pos"] if x["pos"] != "other" else ""] + extra).strip(),
         }
         pair = (x["partner"] or "").split(";")[0].split(",")[0].strip()

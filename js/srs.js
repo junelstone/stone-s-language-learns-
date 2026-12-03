@@ -15,7 +15,12 @@
   function blank() {
     return {
       version: 1,
-      settings: { rate: 0.9, dailyGoal: 20, autoPlay: true, showRoman: true, theme: "auto", voices: {}, batch: 10 },
+      settings: {
+        rate: 0.9, dailyGoal: 20, autoPlay: true, showRoman: true, theme: "auto", voices: {}, batch: 10,
+        audio: "human", // "human": real recordings first, then device voice; "voice": device voice first
+        ui: /^fr/i.test(navigator.language || "") ? "fr" : "en",
+        onboarded: false
+      },
       langs: {},
       streak: { last: "", count: 0 },
       daily: { date: today(), count: 0 },
@@ -33,6 +38,7 @@
   var b = blank();
   state.settings = Object.assign(b.settings, state.settings || {});
   ["langs", "streak", "daily", "log"].forEach(function (k) { if (!state[k]) state[k] = b[k]; });
+  if (!state.settings.onboarded && Object.keys(state.langs).length) state.settings.onboarded = true;
 
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage full or blocked */ }
@@ -110,6 +116,17 @@
       .map(Number);
   }
 
+  /* Words the learner already knows (from the placement test): scheduled for spaced-out reviews. */
+  function markKnown(code, ids) {
+    var cards = lang(code).cards, now = Date.now();
+    ids.forEach(function (id) {
+      if (cards[id]) return;
+      var ivl = 4 + Math.floor(Math.random() * 17);
+      cards[id] = { reps: 2, ease: 2.5, ivl: ivl, due: now + (2 + Math.floor(Math.random() * ivl)) * DAY, lapses: 0, first: now, placed: true };
+    });
+    save();
+  }
+
   function recordQuiz(code, q) {
     var l = lang(code);
     l.quizzes.push(q);
@@ -128,6 +145,7 @@
     counts: counts,
     dueIds: dueIds,
     recordQuiz: recordQuiz,
+    markKnown: markKnown,
     today: today,
     exportJSON: function () { return JSON.stringify(state, null, 1); },
     importJSON: function (txt) {
